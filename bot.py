@@ -262,14 +262,22 @@ def finish_quiz(chat_id):
     uname = user_data[uid].get("username", "нет username")
     fname = user_data[uid].get("full_name", "Неизвестно")
 
+    def escape(text):
+        """Убираем спецсимволы чтобы не ломать Markdown"""
+        if not isinstance(text, str):
+            text = str(text)
+        for ch in ['_', '*', '`', '[', ']']:
+            text = text.replace(ch, '\\' + ch)
+        return text
+
     summary = (
         f"{'='*40}\n"
-        f"📋 *НОВАЯ АНКЕТА*\n"
+        f"📋 НОВАЯ АНКЕТА\n"
         f"{'='*40}\n"
-        f"👤 *Кандидат:* {fname}\n"
-        f"🔗 *Username:* @{uname}\n"
-        f"🆔 *ID:* `{uid}`\n"
-        f"⭐ *Результат: {score}/100 — {result_title}* {result_emoji}\n"
+        f"👤 Кандидат: {fname}\n"
+        f"🔗 Username: @{uname}\n"
+        f"🆔 ID: {uid}\n"
+        f"⭐ Результат: {score}/100 — {result_title} {result_emoji}\n"
         f"{'='*40}\n\n"
     )
 
@@ -286,13 +294,13 @@ def finish_quiz(chat_id):
         qid = q["id"]
         answer = answers.get(qid, "—")
         label = q_labels.get(qid, qid)
-        summary += f"*{i}. {label}:*\n{answer}\n\n"
+        summary += f"{i}. {label}:\n{answer}\n\n"
 
     # Разбиваем на части если длинное
     max_len = 4000
     parts = [summary[i:i+max_len] for i in range(0, len(summary), max_len)]
     for part in parts:
-        bot.send_message(ADMIN_ID, part, parse_mode="Markdown")
+        bot.send_message(ADMIN_ID, part)
 
 
 @bot.message_handler(commands=["start"])
